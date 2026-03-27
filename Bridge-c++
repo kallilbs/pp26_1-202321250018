@@ -1,0 +1,92 @@
+#include <iostream>
+#include <string>
+
+using namespace std;
+
+class Implementador {
+public:
+    virtual ~Implementador() {}
+    virtual void getDados(string tipo) = 0;
+};
+
+class PublicacaoImplBD : public Implementador {
+public:
+    void getDados(string tipo) override {
+        cout << "PublicacaoImplBD - Metodo getDados do tipo " << tipo << endl;
+    }
+};
+
+class PublicacaoImplXML : public Implementador {
+public:
+    void getDados(string tipo) override {
+        cout << "PublicacaoImplXML - Metodo getDados do tipo " << tipo << endl;
+    }
+};
+
+class Publicacao {
+protected:
+    Implementador* imp;
+    virtual string definirTipo() const = 0;
+
+public:
+
+    Publicacao(Implementador* implementador) {
+ 
+        this->imp = implementador;
+         cout << "IMPLEMENTADOR " << endl << endl;
+}
+    virtual ~Publicacao() {}
+
+    void obterDados() {
+        string tipo = definirTipo();
+        cout << "Bridge para o tipo: " << tipo << endl;
+        imp->getDados(tipo);
+    }
+
+    virtual void getTitulo() = 0;
+    virtual void getAutor(int id) = 0;
+};
+
+class Livro : public Publicacao {
+protected:
+    string definirTipo() const override { return "Livro"; }
+
+public:
+    Livro(Implementador* implementador) : Publicacao(implementador) {}
+    void getISBN() { cout << "Livro - getISBN()" << endl; }
+    void getTitulo() override { cout << "Livro - getTitulo()" << endl; }
+    void getAutor(int id) override { cout << "Livro - Chamado getAutor()" << id << endl; }
+};
+
+class Revista : public Publicacao {
+protected:
+    string definirTipo() const override { return "Revista"; }
+
+public:
+    Revista(Implementador* implementador) : Publicacao(implementador) {}
+    void getArtigo() { cout << "Revista - getArtigo()" << endl; }
+    void getTitulo() override { cout << "Revista - getTitulo()" << endl; }
+    void getAutor(int id) override { cout << "Revista - getAutor() " << id << endl; }
+};
+
+int main() {
+    Implementador* bd = new PublicacaoImplBD();
+    Implementador* xml = new PublicacaoImplXML();
+
+ 
+    Livro* p1 = new Livro(bd);
+    p1->obterDados();
+    p1->getTitulo();
+    p1->getAutor(15);
+    p1->getISBN();
+
+    cout << endl;
+
+    Revista* p2 = new Revista(xml);
+    p2->obterDados();
+    p2->getTitulo();
+    p2->getArtigo();  
+    p2->getAutor(10);
+
+    return 0;
+}
